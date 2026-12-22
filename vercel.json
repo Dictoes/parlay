@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "outputDirectory": "public",
+  "crons": [
+    {
+      "path": "/api/cron-refresh",
+      "schedule": "0 13 * * *"
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+:root {
+  --bp-bg: #060d1a;
+  --bp-header: #0e1624;
+  --bp-card: #111b2e;
+  --bp-tile: #18243a;
+  --bp-tile-hover: #1e2d47;
+  --bp-border: rgba(255, 255, 255, 0.08);
+  --bp-border-strong: rgba(255, 255, 255, 0.14);
+  --bp-emerald: #2dc47d;
+  --bp-blue: #247cff;
+  --bp-blue-hover: #1a68e0;
+  --bp-gold: #f5b731;
+  --bp-orange: #ff7a2f;
+  --bp-coral: #f43f5e;
+  --bp-text: #f8fafc;
+  --bp-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bp-bg);
+  color: var(--bp-text);
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 20% 0%, rgba(36, 124, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 35% at 85% 5%, rgba(45, 196, 125, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+}
+
+.bp-wordmark {
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.num-tab {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom dark scrollbars */
+.bp-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 5px;
+}
+.bp-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.35);
+  border-radius: 9999px;
+}
+.bp-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+.bp-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.ticker-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+.ticker-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ticker-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+/* Top announcement bar slide transition */
+.bp-banner-swap {
+  animation: bpBannerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bpBannerIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Kinetic Hero Banner (BettingPros data-matrix style) */
+.bp-hero-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(100deg, #050912 0%, #0a1730 46%, #1444a3 82%, #1d64e8 100%);
+  border: 1px solid rgba(75, 155, 255, 0.22);
+  box-shadow: 0 12px 32px -12px rgba(36, 124, 255, 0.35);
+}
+
+.bp-hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background-image:
+    radial-gradient(rgba(125, 180, 255, 0.38) 1.25px, transparent 1.25px),
+    radial-gradient(rgba(45, 196, 125, 0.28) 1.1px, transparent 1.1px);
+  background-size: 26px 26px, 42px 42px;
+  background-position: 0 0, 13px 11px;
+  mask-image: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, 0.75) 55%, rgba(0, 0, 0, 0.4) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, 0.75) 55%, rgba(0, 0, 0, 0.4) 100%);
+  animation: matrixDrift 24s linear infinite;
+  pointer-events: none;
+}
+
+.bp-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+  animation: bpSheen 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes matrixDrift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-52px, 26px); }
+}
+
+@keyframes bpSheen {
+  0%, 62% { transform: translateX(0); opacity: 0; }
+  75% { opacity: 1; }
+  100% { transform: translateX(480%); opacity: 0; }
+}
+
+/* Radiant Wizard Orb in top bar */
+.bp-wizard-orb {
+  background: radial-gradient(circle at 30% 30%, #d8b4fe 0%, #8b5cf6 42%, #247cff 100%);
+  box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.55), 0 0 18px rgba(124, 58, 237, 0.45);
+  animation: bpOrbPulse 3.2s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bp-wizard-orb:hover {
+  transform: scale(1.1) rotate(8deg);
+}
+@keyframes bpOrbPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.45), 0 0 14px rgba(124, 58, 237, 0.38); }
+  50% { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0), 0 0 22px rgba(36, 124, 255, 0.55); }
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.bp-scroll,
+.ticker-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Sticky first column for mobile horizontal table swipe */
+.bp-sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background-color: #111b2e;
+  box-shadow: 2px 0 10px -4px rgba(0, 0, 0, 0.55);
+}
+thead .bp-sticky-col {
+  background-color: #0b1220;
+  z-index: 11;
+}
+tr:hover .bp-sticky-col {
+  background-color: #18243a;
+}
+
+/* Mobile drawer & floating bar slide-up */
+.bp-sheet-in {
+  animation: bpSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bpSheetUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Rounded Pill Tabs (Picks For You | Props | Odds | Wizard | Analyzer | Matchups) */
+.bp-pill-tab {
+  background: #121d31;
+  border: 1px solid #223250;
+  color: #cbd5e1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bp-pill-icon {
+  color: #8da0be;
+  transition: color 0.16s ease;
+}
+.bp-pill-tab:hover {
+  background: #192842;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+.bp-pill-tab:hover .bp-pill-icon {
+  color: #60a5fa;
+}
+.bp-pill-tab-active {
+  background: linear-gradient(180deg, #1d3359 0%, #162848 100%) !important;
+  border-color: rgba(75, 155, 255, 0.72) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.18), 0 0 0 1px rgba(36, 124, 255, 0.22), 0 8px 20px -8px rgba(36, 124, 255, 0.45);
+}
+.bp-pill-tab-active .bp-pill-icon {
+  color: #60a5fa;
+}
+
+/* Main dark elevated card */
+.bp-surface {
+  background: var(--bp-card);
+  border: 1px solid var(--bp-border);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Signature Pick Card */
+.bp-pick-card {
+  background: var(--bp-tile);
+  border: 1px solid var(--bp-border);
+  border-radius: 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.22s ease;
+}
+.bp-pick-card:hover {
+  background: var(--bp-tile-hover);
+  border-color: rgba(75, 155, 255, 0.38);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(36, 124, 255, 0.14);
+}
+
+/* Dark interactive odds chip */
+.bp-odds-chip {
+  background: #0d1626;
+  border: 1px solid #283a5c;
+  color: #f8fafc;
+  transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bp-odds-chip:hover {
+  border-color: var(--bp-blue);
+  background: #13223b;
+  transform: translateY(-1px);
+}
+.bp-odds-chip-active {
+  background: var(--bp-blue) !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px rgba(36, 124, 255, 0.45);
+}
+.bp-odds-chip-active span {
+  color: #dbeafe !important;
+}
+
+/* Dark Live Scoreboard chip */
+.bp-score-chip {
+  background: #0f1a2d;
+  border: 1px solid var(--bp-border);
+  transition: all 0.18s ease;
+}
+.bp-score-chip:hover {
+  background: #172642;
+  border-color: rgba(75, 155, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+/* Live pulsing emerald dot */
+.pulse-dot {
+  box-shadow: 0 0 0 0 rgba(45, 196, 125, 0.75);
+  animation: bpLivePulse 2s infinite;
+}
+@keyframes bpLivePulse {
+  0% { box-shadow: 0 0 0 0 rgba(45, 196, 125, 0.75); }
+  70% { box-shadow: 0 0 0 7px rgba(45, 196, 125, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(45, 196, 125, 0); }
+}
+
+/* Staggered card reveal animation */
+.bp-card-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: bpFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes bpFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tactile pop animation on leg toggle */
+.bp-pop {
+  animation: bpPopBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bpPopBounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.92); }
+  80% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Flash glow on slip odds counter update */
+.bp-flash-odds {
+  animation: bpFlashGlow 0.55s ease;
+}
+@keyframes bpFlashGlow {
+  0% { background-color: rgba(45, 196, 125, 0.28); }
+  100% { background-color: #18243a; }
+}
+
+/* Tools Carousel cross-fade */
+.bp-tool-swap {
+  animation: bpToolSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bpToolSlide {
+  from { opacity: 0.25; transform: translateX(10px) scale(0.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Dark shimmer skeleton */
+.bp-skeleton {
+  background: linear-gradient(90deg, #132036 25%, #1d2f4d 50%, #132036 75%);
+  background-size: 200% 100%;
+  animation: bpShimmer 1.4s ease-in-out infinite;
+}
+@keyframes bpShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Stars & Grade Pills (Dark Theme) */
+.star-on { color: var(--bp-gold); vertical-align: middle; }
+.star-off { color: #25344f; vertical-align: middle; }
+
+.bp-check-in {
+  animation: bpCheckPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bpCheckPop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.grade-aplus { background: rgba(45, 196, 125, 0.16); color: #4ade80; border: 1px solid rgba(45, 196, 125, 0.38); }
+.grade-a { background: rgba(45, 196, 125, 0.11); color: #34d399; border: 1px solid rgba(45, 196, 125, 0.28); }
+.grade-bplus { background: rgba(36, 124, 255, 0.16); color: #60a5fa; border: 1px solid rgba(36, 124, 255, 0.38); }
+.grade-b { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+.grade-c { background: rgba(244, 63, 94, 0.14); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.32); }
+
+/* Glowing L5 dots */
+.hit-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+.hit-dot-win {
+  background-color: var(--bp-emerald);
+  box-shadow: 0 0 6px rgba(45, 196, 125, 0.55);
+}
+.hit-dot-loss {
+  background-color: var(--bp-coral);
+  box-shadow: 0 0 5px rgba(244, 63, 94, 0.4);
+}
+
+/* Dark range slider */
+input[type="range"].bp-slider {
+  accent-color: var(--bp-blue);
+}
+
+/* Dark form controls */
+.bp-select {
+  background-color: #18243a;
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.bp-select:focus {
+  outline: none;
+  border-color: var(--bp-blue);
+}
+.bp-select option {
+  background-color: #0f1a2d;
+  color: #f8fafc;
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bp-hero-banner::before,
+  .bp-hero-banner::after,
+  .bp-wizard-orb,
+  .pulse-dot,
+  .bp-card-reveal,
+  .bp-banner-swap,
+  .bp-tool-swap,
+  .bp-pop,
+  .bp-flash-odds,
+  .bp-skeleton {
+    animation: none !important;
+  }
+  .bp-card-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

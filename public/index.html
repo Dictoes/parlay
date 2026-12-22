@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>parlayPALDO — Live NBA Picks, Props &amp; Parlay Engine</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#060D1A] text-slate-100">
+
+  <!-- 1. TOP EMERALD LIVE INSIGHT BAR (#2DC47D) -->
+  <button id="topBannerBtn" class="w-full max-w-full overflow-hidden bg-[#2DC47D] hover:bg-[#27b572] text-[#06131C] transition-colors border-b border-black/10 block">
+    <div class="w-full max-w-[1360px] mx-auto px-3 sm:px-5 h-9 flex items-center justify-center gap-2 text-xs font-bold min-w-0">
+      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+      </svg>
+      <span id="topBannerText" class="truncate min-w-0">Syncing live NBA scores, DraftKings odds, injuries &amp; hot L5 prop streaks...</span>
+      <svg class="w-3.5 h-3.5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+  </button>
+
+  <!-- 2. PRIMARY DARK NAVIGATION HEADER (#0E1624) -->
+  <header class="bg-[#0E1624]/95 backdrop-blur-md sticky top-0 z-30 border-b border-white/[0.07]">
+    <div class="max-w-[1360px] mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <!-- Brand (single source of nav is the pill row / mobile bottom bar) -->
+        <button id="brandHomeBtn" class="flex flex-col items-start shrink-0 group text-left">
+          <span class="bp-wordmark text-[24px] sm:text-[30px] text-white tracking-tight">
+            parlay<span class="text-[#247CFF]">PALDO</span>
+          </span>
+          <span class="h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#247CFF] to-[#2DC47D] mt-1 transition-all group-hover:brightness-125"></span>
+        </button>
+
+      <!-- Centered Search Bar (Desktop) -->
+      <div class="hidden md:flex items-center relative flex-1 max-w-md mx-4">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="globalSearchInput" type="text" placeholder="Search player, team, or matchup..."
+          class="w-full bg-[#18243A] text-xs text-white placeholder-slate-400 rounded-lg pl-9 pr-8 py-2 border border-white/10 focus:outline-none focus:border-[#247CFF] transition" />
+        <button id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-2.5 text-slate-400 hover:text-white transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+
+        <!-- Glowing Parlay Wizard Orb -->
+        <button id="headerWizardOrb" title="Instant Parlay Wizard"
+          class="bp-wizard-orb w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2zm7 12l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z"/>
+          </svg>
+        </button>
+
+        <!-- Auto-Sync Countdown Pill -->
+        <button id="autoSyncToggleBtn" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#18243A] border border-white/10 text-[11px] font-bold text-slate-200 hover:border-white/25 num-tab transition">
+          <span class="w-2 h-2 rounded-full bg-[#2DC47D] pulse-dot"></span>
+          <span id="autoSyncText">Auto 60s</span>
+        </button>
+
+        <!-- Slate Date Dropdown (matches Sportsbooks selector) -->
+        <select id="headerDateSelect" aria-label="NBA Slate Date"
+          class="hidden sm:block bp-select rounded-lg px-2.5 py-1.5 text-xs font-bold cursor-pointer">
+          <option value="yesterday">Slate: Yesterday</option>
+          <option value="today" selected>Slate: Today</option>
+          <option value="tomorrow">Slate: Tomorrow</option>
+        </select>
+
+        <!-- Electric Blue Sync Button -->
+        <button id="syncNowBtn" aria-label="Sync live NBA data" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#247CFF] hover:bg-[#1A68E0] text-xs font-extrabold text-white transition shadow-sm shadow-blue-500/25">
+          <svg id="syncSpinnerIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+          </svg>
+          <span id="feedStatusLabel" class="hidden sm:inline">Live Sync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. CRISP PURE-WHITE TRENDING NOW SUB-BAR (BettingPros Signature) -->
+  <div class="w-full max-w-full overflow-hidden bg-white text-[#0F172A] border-b border-slate-200/80">
+    <div class="w-full max-w-[1360px] mx-auto px-3 sm:px-5 h-10 flex items-center justify-start sm:justify-center gap-3 overflow-x-auto ticker-scroll">
+      <span class="text-[11px] font-black uppercase tracking-wider text-slate-900 shrink-0">TRENDING NOW:</span>
+      <div id="trendingNowList" class="flex items-center gap-3 text-xs font-semibold text-slate-700 whitespace-nowrap">
+        <span class="text-slate-400">Loading live NBA trends...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Search + Date Bar -->
+  <div class="md:hidden bg-[#0E1624] border-b border-white/[0.07] px-3 py-2 flex items-center gap-2">
+    <input id="mobileSearchInput" type="text" placeholder="Search player or team..."
+      class="flex-1 bg-[#18243A] text-xs text-white placeholder-slate-400 rounded-lg px-3 py-1.5 border border-white/10 focus:outline-none focus:border-[#247CFF]" />
+    <select id="mobileDateSelect" class="bp-select text-xs font-bold rounded-lg px-2 py-1.5">
+      <option value="yesterday">Yest.</option>
+      <option value="today" selected>Today</option>
+      <option value="tomorrow">Tmrw.</option>
+    </select>
+  </div>
+
+  <!-- 4. MAIN OBSIDIAN WORKSPACE (#060D1A) -->
+  <main class="max-w-[1360px] w-full mx-auto px-3 sm:px-5 pt-3.5 sm:pt-5 pb-36 lg:pb-8 flex-1 overflow-x-clip">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start min-w-0">
+
+      <!-- LEFT / CENTER MAIN COLUMN -->
+      <div class="lg:col-span-8 xl:col-span-9 space-y-3.5 sm:space-y-4 min-w-0 max-w-full">
+
+        <!-- KINETIC DATA-MATRIX HERO BANNER (compact single row on mobile) -->
+        <section class="bp-hero-banner rounded-2xl px-4 sm:px-7 py-3 sm:py-5 flex flex-row items-center justify-between gap-3 sm:gap-4">
+          <div class="relative z-10 min-w-0">
+            <div class="hidden sm:flex items-center gap-2 mb-1">
+              <span id="feedStatusDot" class="w-2 h-2 rounded-full bg-[#2DC47D] pulse-dot shrink-0"></span>
+              <span id="heroStatusText" class="text-[11px] font-bold uppercase tracking-wider text-blue-200/90 truncate">Live ESPN NBA + DraftKings Odds • Free &amp; Auto-Synced</span>
+            </div>
+            <h1 class="font-display italic font-black text-[19px] sm:text-3xl tracking-wide uppercase leading-none text-white truncate">
+              <span class="sm:hidden">+EV. <span class="text-[#5DA3FF]">LIVE NBA ENGINE.</span></span>
+              <span class="hidden sm:inline">Expected Value. <span class="text-[#5DA3FF]">Live NBA Engine.</span></span>
+            </h1>
+          </div>
+          <button id="heroQuickParlayBtn" aria-label="Auto-Build 3-Leg Parlay" class="relative z-10 shrink-0 group flex items-center gap-2.5 sm:pl-4 sm:pr-2 sm:py-1.5 rounded-full sm:bg-white/10 sm:hover:bg-white/20 sm:border sm:border-white/25 sm:backdrop-blur-sm text-xs font-extrabold text-white transition">
+            <span class="hidden sm:inline">Auto-Build 3-Leg</span>
+            <span class="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-white/45 bg-white/15 sm:bg-white/10 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </button>
+        </section>
+
+        <!-- ROUNDED PILL NAVIGATION ROW (Unified Crisp SVG Icons) -->
+        <div class="flex items-center gap-2 overflow-x-auto ticker-scroll pb-1">
+          <button data-tab="picks" class="bp-pill-tab bp-pill-tab-active shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>Picks For You</span>
+          </button>
+          <span class="w-px h-5 bg-white/15 shrink-0 mx-0.5"></span>
+          <button data-tab="cheatsheet" class="bp-pill-tab shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+            <span>Prop Cheat Sheet</span>
+          </button>
+          <button data-tab="odds" class="bp-pill-tab shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+            <span>Live Odds</span>
+          </button>
+          <button data-tab="wizard" class="bp-pill-tab shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Parlay Wizard</span>
+          </button>
+          <button data-tab="analyzer" class="bp-pill-tab shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Prop Analyzer</span>
+          </button>
+          <button data-tab="matchups" class="bp-pill-tab shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold">
+            <svg class="w-4 h-4 bp-pill-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+            <span>Matchups &amp; Injuries</span>
+          </button>
+        </div>
+
+        <!-- COMPACT LIVE SCOREBOARD STRIP -->
+        <div id="liveScoreStrip" class="w-full max-w-full flex items-center gap-2.5 overflow-x-auto ticker-scroll pb-1 min-h-[54px]">
+          <div class="bp-skeleton h-14 w-44 rounded-xl shrink-0"></div>
+          <div class="bp-skeleton h-14 w-44 rounded-xl shrink-0"></div>
+          <div class="bp-skeleton h-14 w-44 rounded-xl shrink-0"></div>
+        </div>
+
+        <!-- VIEW 0 (DEFAULT FLAGSHIP): PICKS FOR YOU FEED -->
+        <section id="view-picks" class="tab-view bp-surface p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-nowrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#247CFF] to-[#38BDF8] flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              </div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">Picks For You</h2>
+              <span id="picksCountBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-bold text-slate-300 num-tab shrink-0">Live</span>
+            </div>
+            <div class="flex items-center shrink-0">
+              <select id="picksMarketFilter" class="bp-select rounded-lg px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold cursor-pointer">
+                <option value="ALL">All Markets</option>
+                <option value="games">Game Lines</option>
+                <option value="pts">Points (PTS)</option>
+                <option value="reb">Rebounds (REB)</option>
+                <option value="ast">Assists (AST)</option>
+                <option value="tpm">3-Pointers</option>
+                <option value="pra">PRA Combo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-bold text-slate-300 truncate">Today's Biggest Games &amp; Edges</span>
+            <span id="picksSlateInfo" class="hidden sm:inline text-slate-400 font-medium shrink-0">All Picks Unlocked • Free</span>
+          </div>
+
+          <!-- Signature Split-Color Pick Cards Stack -->
+          <div id="picksForYouList" class="space-y-3">
+            <div class="bp-skeleton h-28 w-full rounded-2xl"></div>
+            <div class="bp-skeleton h-28 w-full rounded-2xl"></div>
+            <div class="bp-skeleton h-28 w-full rounded-2xl"></div>
+          </div>
+
+          <button id="picksLoadMoreBtn" class="hidden w-full py-2.5 rounded-xl bg-[#18243A] hover:bg-[#1E2D47] border border-white/10 text-xs font-bold text-slate-200 transition">
+            View More Live Picks
+          </button>
+        </section>
+
+        <!-- VIEW 1: PROP BET CHEAT SHEET -->
+        <section id="view-cheatsheet" class="tab-view hidden space-y-4">
+          <div class="bp-surface p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-display italic uppercase text-2xl font-black text-white tracking-wide">Prop Bet Cheat Sheet</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#2DC47D] border border-emerald-500/30 text-[10px] font-extrabold uppercase">Live Edge</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Ranked by live season average, recent L5 form, DraftKings game total, and 5-star Bet Rating.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 num-tab">
+                <div class="px-3 py-1.5 rounded-xl bg-[#18243A] border border-white/10 text-center min-w-[68px]">
+                  <div class="text-[9px] font-bold uppercase text-slate-400">5-Star Plays</div>
+                  <div id="kpiFiveStar" class="text-base font-black text-[#2DC47D]">0</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-[#18243A] border border-white/10 text-center min-w-[68px]">
+                  <div class="text-[9px] font-bold uppercase text-slate-400">+EV</div>
+                  <div id="kpiPlusEv" class="text-base font-black text-[#60A5FA]">0</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-[#18243A] border border-white/10 text-center min-w-[68px]">
+                  <div class="text-[9px] font-bold uppercase text-slate-400">Shown</div>
+                  <div id="kpiBoardSize" class="text-base font-black text-white">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-white/[0.07] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="marketPills" class="flex flex-wrap items-center gap-1.5"></div>
+                <div class="inline-flex items-center p-0.5 rounded-lg bg-[#0B1220] border border-white/10 text-xs font-bold shrink-0">
+                  <button data-line-mode="consensus" class="line-mode-btn px-2.5 py-1 rounded-md bg-[#247CFF] text-white transition">Consensus (.5)</button>
+                  <button data-line-mode="alt" class="line-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Alt-Line Floors</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="slateOnlyToggle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-white/10 bg-[#18243A] text-slate-200 hover:border-[#247CFF] transition">
+                  <span id="slateToggleDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span>Today's Slate Only</span>
+                </button>
+                <select id="teamFilterSelect" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                  <option value="ALL">All Teams</option>
+                </select>
+                <select id="sideFilterSelect" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                  <option value="ALL">Side: Best (O/U)</option>
+                  <option value="over">Over Only</option>
+                  <option value="under">Under Only</option>
+                </select>
+                <select id="minStarSelect" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                  <option value="1">All Ratings (1–5 Star)</option>
+                  <option value="5">5-Star Locks Only</option>
+                  <option value="4">4-Star+ Strong</option>
+                  <option value="3">3-Star+ Solid</option>
+                </select>
+                <select id="sortBySelect" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                  <option value="rating">Sort: Bet Rating</option>
+                  <option value="ev">Sort: Projected EV</option>
+                  <option value="cover">Sort: Cover Prob %</option>
+                  <option value="diff">Sort: Diff vs Line</option>
+                  <option value="proj">Sort: Projection</option>
+                </select>
+              </div>
+
+              <div id="altLineControlBar" class="hidden flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0D1626] rounded-xl p-3 border border-white/10">
+                <div class="flex items-center gap-3 flex-1">
+                  <span class="text-xs font-bold text-slate-300 whitespace-nowrap">Floor Line:</span>
+                  <input id="altLineSlider" type="range" min="6" max="40" step="0.5" value="15" class="bp-slider flex-1 cursor-pointer" />
+                  <span id="altLineBadge" class="px-2.5 py-1 rounded-md bg-[#247CFF] text-white text-xs font-black min-w-[78px] text-center num-tab">15+ PTS</span>
+                </div>
+                <div id="altPresetChips" class="flex flex-wrap items-center gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bp-surface overflow-hidden">
+            <div class="md:hidden px-3 py-1.5 bg-[#0B1220] border-b border-white/[0.06] text-[10px] font-semibold text-slate-400">
+              Swipe table horizontally to view all stats
+            </div>
+            <div class="bp-scroll overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-[#0B1220] border-b border-white/[0.07] text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <th class="bp-sticky-col py-3 pl-3 sm:pl-4 pr-2">Player &amp; Matchup</th>
+                    <th class="py-3 px-2">Prop / Odds</th>
+                    <th class="py-3 px-2 text-right">Proj</th>
+                    <th class="py-3 px-2 text-right">Diff</th>
+                    <th class="py-3 px-2 text-center">L5 Trend</th>
+                    <th class="py-3 px-2 text-center">Cover Prob</th>
+                    <th class="py-3 px-2 text-center">EV</th>
+                    <th class="py-3 px-2 text-center">Bet Rating</th>
+                    <th class="py-3 pl-2 pr-4 text-right">Parlay</th>
+                  </tr>
+                </thead>
+                <tbody id="cheatSheetBody" class="divide-y divide-white/[0.06] text-[13px] num-tab"></tbody>
+              </table>
+            </div>
+            <div id="cheatSheetEmpty" class="hidden py-12 text-center text-sm text-slate-400">
+              No props match your current filters. Try toggling off "Today's Slate Only" or lowering the star filter.
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: LIVE NBA ODDS & LINES -->
+        <section id="view-odds" class="tab-view hidden space-y-4">
+          <div class="bp-surface p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display italic uppercase text-2xl font-black text-white tracking-wide">Live NBA Odds &amp; Consensus Lines</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Live DraftKings Spread, Total (O/U), and Moneyline odds. Click any cell to toggle directly into your Parlay Slip.</p>
+            </div>
+            <span id="oddsDateBadge" class="px-3 py-1 rounded-full bg-[#18243A] border border-white/10 text-xs font-bold text-slate-200 shrink-0">Today</span>
+          </div>
+
+          <div class="bp-surface overflow-hidden">
+            <div class="md:hidden px-3 py-1.5 bg-[#0B1220] border-b border-white/[0.06] text-[10px] font-semibold text-slate-400">
+              Swipe table horizontally to compare odds
+            </div>
+            <div class="bp-scroll overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="bg-[#0B1220] border-b border-white/[0.07] text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 pl-4 pr-2">Matchup &amp; Status</th>
+                    <th class="py-3 px-2 text-center">Point Spread</th>
+                    <th class="py-3 px-2 text-center">Total (O/U)</th>
+                    <th class="py-3 px-2 text-center">Moneyline</th>
+                    <th class="py-3 pl-2 pr-4 text-right">Research</th>
+                  </tr>
+                </thead>
+                <tbody id="oddsTableBody" class="divide-y divide-white/[0.07] text-sm num-tab"></tbody>
+              </table>
+            </div>
+            <div id="oddsEmptyState" class="hidden py-12 text-center text-sm text-slate-400">
+              No NBA games scheduled for the selected date. Switch the Slate selector in the top bar to Yesterday or Tomorrow.
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PARLAY WIZARD -->
+        <section id="view-wizard" class="tab-view hidden space-y-4">
+          <div class="bp-surface p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display italic uppercase text-2xl font-black text-white tracking-wide">Parlay Wizard</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Generate independent multi-leg tickets filtered to healthy players, live odds, and highest model edge.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button data-wiz-preset="safe3" class="px-3 py-1.5 rounded-lg bg-[#2DC47D] hover:bg-emerald-500 text-[#06131C] text-xs font-extrabold transition">Safe 3-Leg</button>
+                <button data-wiz-preset="balanced4" class="px-3 py-1.5 rounded-lg bg-[#247CFF] hover:bg-[#1A68E0] text-white text-xs font-extrabold transition">Balanced 4-Leg</button>
+                <button data-wiz-preset="rebast" class="px-3 py-1.5 rounded-lg bg-[#18243A] hover:bg-[#1E2D47] border border-white/15 text-white text-xs font-bold transition">REB + AST Locks</button>
+                <button data-wiz-preset="gameAndProps" class="px-3 py-1.5 rounded-lg bg-purple-600/80 hover:bg-purple-500 text-white text-xs font-bold transition">Game + Props</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 p-3.5 rounded-xl bg-[#0B1220] border border-white/[0.07]">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Legs</label>
+                <select id="wizLegCount" class="bp-select w-full text-xs font-bold rounded-lg px-2.5 py-2">
+                  <option value="2">2-Leg Ticket</option>
+                  <option value="3" selected>3-Leg Ticket</option>
+                  <option value="4">4-Leg Ticket</option>
+                  <option value="5">5-Leg Ticket</option>
+                  <option value="6">6-Leg Ticket</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Strategy</label>
+                <select id="wizRiskStyle" class="bp-select w-full text-xs font-bold rounded-lg px-2.5 py-2">
+                  <option value="safe">High Floor (Alt Lines)</option>
+                  <option value="balanced">Balanced (+EV Consensus)</option>
+                  <option value="longshot">High Odds / Aggressive</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Market</label>
+                <select id="wizCustomMarket" class="bp-select w-full text-xs font-bold rounded-lg px-2.5 py-2">
+                  <option value="ALL">All Markets</option>
+                  <option value="pts">Points (PTS)</option>
+                  <option value="reb">Rebounds (REB)</option>
+                  <option value="ast">Assists (AST)</option>
+                  <option value="tpm">3-Pointers (3PM)</option>
+                  <option value="pra">Pts + Reb + Ast</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <label class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#18243A] border border-white/10 cursor-pointer text-xs font-bold text-slate-200">
+                  <input id="wizSlateOnly" type="checkbox" checked class="accent-[#247CFF]" />
+                  <span>Today's Slate</span>
+                </label>
+              </div>
+              <div class="flex items-end">
+                <button id="wizGenerateBtn" class="w-full py-2 rounded-lg bg-gradient-to-r from-[#247CFF] to-[#3B82F6] hover:brightness-110 text-white text-xs font-extrabold transition shadow-md shadow-blue-500/20">
+                  Generate Parlay
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bp-surface overflow-hidden">
+            <div class="px-4 py-3 bg-[#0B1220] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Top Value Multi-Market Legs</h3>
+                <p class="text-[11px] text-slate-400">Highest-graded consensus edges across healthy NBA players</p>
+              </div>
+              <select id="wizardBoardMarket" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                <option value="ALL">All Markets</option>
+                <option value="pts">Points</option>
+                <option value="reb">Rebounds</option>
+                <option value="ast">Assists</option>
+                <option value="tpm">3-Pointers</option>
+                <option value="pra">PRA</option>
+              </select>
+            </div>
+            <div id="wizardLegsGrid" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PROP ANALYZER -->
+        <section id="view-analyzer" class="tab-view hidden bp-surface p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-white/[0.07]">
+            <div>
+              <h2 class="font-display italic uppercase text-2xl font-black text-white tracking-wide">Prop Analyzer</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Live game-by-game ESPN box scores, hit-rate bars &amp; alt-line ladder.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="analyzerPlayerSelect" class="bp-select text-xs font-bold rounded-lg px-3 py-2 max-w-[220px]"></select>
+              <select id="analyzerMarketSelect" class="bp-select text-xs font-bold rounded-lg px-3 py-2"></select>
+            </div>
+          </div>
+
+          <div id="analyzerHero"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+            <div class="xl:col-span-5 p-3.5 rounded-xl bg-[#0B1220] border border-white/10 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Custom Prop Line</span>
+                <div class="inline-flex rounded-lg bg-[#18243A] border border-white/10 p-0.5 text-[11px] font-bold">
+                  <button data-ana-side="over" class="ana-side-btn px-2.5 py-1 rounded bg-[#2DC47D] text-[#06131C] transition">Over</button>
+                  <button data-ana-side="under" class="ana-side-btn px-2.5 py-1 rounded text-slate-400 transition">Under</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="anaLineMinus" aria-label="Decrease line" class="w-8 h-8 rounded-lg bg-[#18243A] border border-white/15 hover:border-[#247CFF] text-white flex items-center justify-center transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                  </button>
+                  <span id="anaLineDisplay" class="font-display text-2xl font-black text-white num-tab min-w-[82px] text-center">24.5 PTS</span>
+                  <button id="anaLinePlus" aria-label="Increase line" class="w-8 h-8 rounded-lg bg-[#18243A] border border-white/15 hover:border-[#247CFF] text-white flex items-center justify-center transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  </button>
+                </div>
+                <button id="anaAddCurrentBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2DC47D] hover:bg-emerald-500 text-[#06131C] text-xs font-extrabold transition">Add to Slip</button>
+              </div>
+              <div id="anaModelSummary" class="text-xs text-slate-400 num-tab flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <div id="analyzerHitRates" class="xl:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 id="analyzerChartTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Game-by-Game Log vs Prop Line</h3>
+              <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#2DC47D]"></span> Hit</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#F43F5E]"></span> Miss</span>
+                <span class="inline-flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-[#5DA3FF]"></span> Line</span>
+              </div>
+            </div>
+            <div class="relative h-52 sm:h-64 w-full bg-[#0B1220] rounded-xl border border-white/[0.08] p-2.5 sm:p-3">
+              <div id="analyzerChartLoading" class="hidden absolute inset-0 bg-[#0B1220]/90 flex items-center justify-center text-xs font-bold text-slate-300 rounded-xl z-10">
+                Fetching live game logs from ESPN...
+              </div>
+              <canvas id="analyzerChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Alt-Line Ladder</h3>
+            <div id="analyzerAltLadder" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Recent Verified Game Logs</h3>
+            <div class="bp-scroll overflow-x-auto rounded-xl border border-white/[0.08]">
+              <table class="w-full text-left border-collapse text-xs num-tab">
+                <thead>
+                  <tr class="bg-[#0B1220] border-b border-white/[0.07] text-[10px] font-bold uppercase text-slate-400">
+                    <th class="py-2 px-3">Date</th>
+                    <th class="py-2 px-2">Matchup</th>
+                    <th class="py-2 px-2 text-center">Res</th>
+                    <th class="py-2 px-2 text-right">MIN</th>
+                    <th class="py-2 px-2 text-right">PTS</th>
+                    <th class="py-2 px-2 text-right">REB</th>
+                    <th class="py-2 px-2 text-right">AST</th>
+                    <th class="py-2 px-2 text-right">3PM</th>
+                    <th class="py-2 px-2 text-right">STL+BLK</th>
+                    <th class="py-2 px-3 text-right">PRA</th>
+                  </tr>
+                </thead>
+                <tbody id="analyzerGamelogBody" class="divide-y divide-white/[0.06]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: MATCHUPS & INJURIES -->
+        <section id="view-matchups" class="tab-view hidden space-y-4">
+          <div class="bp-surface p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display italic uppercase text-2xl font-black text-white tracking-wide">Matchups &amp; Game Leaders</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Live scoreboard, DraftKings lines &amp; clickable team leaders.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-mfilter="ALL" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#247CFF] text-white">All</button>
+              <button data-mfilter="in" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#18243A] text-slate-300 hover:bg-[#1E2D47]">Live</button>
+              <button data-mfilter="pre" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#18243A] text-slate-300 hover:bg-[#1E2D47]">Upcoming</button>
+              <button data-mfilter="post" class="mfilter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#18243A] text-slate-300 hover:bg-[#1E2D47]">Final</button>
+            </div>
+          </div>
+
+          <div id="matchupsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div class="bp-surface overflow-hidden">
+            <div class="px-4 py-3 bg-[#0B1220] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Live NBA Injury Report</h3>
+                <p class="text-[11px] text-slate-400">Auto-synced from ESPN — verify before locking tickets</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="injurySearchInput" type="text" placeholder="Filter player or team..."
+                  class="text-xs bg-[#18243A] border border-white/10 rounded-lg px-2.5 py-1.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#247CFF]" />
+                <select id="injuryStatusFilter" class="bp-select text-xs font-semibold rounded-lg px-2.5 py-1.5">
+                  <option value="ALL">All Statuses</option>
+                  <option value="OUT">Out Only</option>
+                  <option value="DTD">Day-To-Day / Q</option>
+                </select>
+              </div>
+            </div>
+            <div id="injuryListContainer" class="divide-y divide-white/[0.06] max-h-[420px] overflow-y-auto bp-scroll"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT STICKY RAIL (MATCHES SCREENSHOT SIDEBAR) -->
+      <aside id="parlaySlipPanel" class="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-[84px] space-y-4">
+
+        <!-- CARD 1: MY PARLAY SLIP -->
+        <div class="bp-surface overflow-hidden">
+          <div class="px-4 pt-4 pb-3 border-b border-white/[0.07] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-display italic uppercase text-xl font-black text-white tracking-wide leading-none">My Parlay Slip</span>
+              <span id="slipCountBadge" class="px-2 py-0.5 rounded-full bg-[#2DC47D] text-[#06131C] text-[11px] font-black num-tab">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="clearSlipBtn" class="text-[11px] font-semibold text-slate-400 hover:text-white transition">Clear</button>
+              <button id="closeMobileSlipBtn" aria-label="Close parlay slip" class="lg:hidden text-slate-300 hover:text-white pl-1 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active / Saved Switch -->
+          <div class="grid grid-cols-2 p-1.5 bg-[#0B1220] border-b border-white/[0.07] text-xs font-bold gap-1">
+            <button data-slip-tab="active" class="slip-tab-btn py-1.5 rounded-lg bg-[#18243A] text-white transition">Active Slip</button>
+            <button data-slip-tab="saved" class="slip-tab-btn py-1.5 rounded-lg text-slate-400 hover:text-white transition">Saved (<span id="savedSlipsCount">0</span>)</button>
+          </div>
+
+          <div id="slipActiveView">
+            <!-- Combined Metrics Strip -->
+            <div id="slipMetricsStrip" class="p-3 bg-[#0D1626] border-b border-white/[0.07] grid grid-cols-3 gap-1.5 text-center num-tab">
+              <div class="bg-[#18243A] rounded-xl p-2 border border-white/[0.06]">
+                <div class="text-[9px] font-bold uppercase text-slate-400">Odds</div>
+                <div id="slipCombinedOdds" class="font-display text-lg font-black text-white leading-tight mt-0.5">—</div>
+              </div>
+              <div class="bg-[#18243A] rounded-xl p-2 border border-white/[0.06]">
+                <div class="text-[9px] font-bold uppercase text-slate-400">Hit Est.</div>
+                <div id="slipHitProb" class="font-display text-lg font-black text-[#2DC47D] leading-tight mt-0.5">—</div>
+              </div>
+              <div class="bg-[#18243A] rounded-xl p-2 border border-white/[0.06]">
+                <div class="text-[9px] font-bold uppercase text-slate-400">Model EV</div>
+                <div id="slipEvBadge" class="font-display text-lg font-black text-slate-300 leading-tight mt-0.5">—</div>
+              </div>
+            </div>
+
+            <div id="slipAlertsBox" class="hidden px-3 pt-2.5 space-y-1.5"></div>
+
+            <div id="slipLegsList" class="p-3 space-y-2 max-h-[300px] overflow-y-auto bp-scroll"></div>
+
+            <div id="slipEmptyState" class="px-5 py-7 text-center">
+              <div class="w-11 h-11 rounded-2xl bg-[#18243A] border border-white/10 text-[#60A5FA] flex items-center justify-center mx-auto mb-2.5">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+              </div>
+              <div class="text-sm font-extrabold text-white">Build Your Parlay</div>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">Click any odds pill in Picks For You, Props, or Live Odds to add a leg.</p>
+              <button id="slipQuickFillBtn" class="mt-4 w-full py-2.5 rounded-xl bg-[#247CFF] hover:bg-[#1A68E0] text-white text-xs font-extrabold transition shadow-lg shadow-blue-500/20">
+                Auto-Build Safe 3-Leg
+              </button>
+            </div>
+
+            <div id="slipFooter" class="hidden p-3.5 bg-[#0B1220] border-t border-white/[0.07] space-y-2.5 num-tab">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-slate-400">Wager (PHP)</span>
+                <div class="flex items-center gap-1">
+                  <button data-stake="100" class="stake-chip px-1.5 py-0.5 rounded bg-[#18243A] border border-white/10 text-[10px] font-bold text-slate-200 hover:border-[#247CFF]">₱100</button>
+                  <button data-stake="250" class="stake-chip px-1.5 py-0.5 rounded bg-[#18243A] border border-white/10 text-[10px] font-bold text-slate-200 hover:border-[#247CFF]">₱250</button>
+                  <button data-stake="500" class="stake-chip px-1.5 py-0.5 rounded bg-[#18243A] border border-white/10 text-[10px] font-bold text-slate-200 hover:border-[#247CFF]">₱500</button>
+                  <button data-stake="1000" class="stake-chip px-1.5 py-0.5 rounded bg-[#18243A] border border-white/10 text-[10px] font-bold text-slate-200 hover:border-[#247CFF]">₱1K</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₱</span>
+                  <input id="stakeInput" type="number" min="1" step="50" value="500"
+                    class="w-full pl-6 pr-2 py-1.5 rounded-lg border border-white/15 bg-[#18243A] text-right font-extrabold text-sm text-white focus:outline-none focus:border-[#247CFF]" />
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[9px] font-bold uppercase text-slate-400 leading-none">Est. Payout</div>
+                  <div id="slipPayoutValue" class="font-display text-xl font-black text-[#2DC47D] leading-tight">₱0.00</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Profit: <strong id="slipProfitValue" class="text-slate-100">₱0.00</strong></span>
+                <span id="slipRiskLabel" class="font-bold text-slate-200">Balanced</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button id="saveSlipBtn" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#247CFF] hover:bg-[#1A68E0] text-white text-xs font-extrabold transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                  <span>Save Ticket</span>
+                </button>
+                <button id="copySlipBtn" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#2DC47D] hover:bg-emerald-500 text-[#06131C] text-xs font-extrabold transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy Ticket</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="slipSavedView" class="hidden p-3 space-y-2 max-h-[420px] overflow-y-auto bp-scroll"></div>
+        </div>
+
+        <!-- CARD 2: TOOLS CAROUSEL (Matches screenshot bottom-right Tools card) -->
+        <div class="bp-surface p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">Tools</h3>
+            <div class="flex items-center gap-1">
+              <button id="toolPrevBtn" aria-label="Previous tool" class="w-6 h-6 rounded-full bg-[#18243A] hover:bg-[#247CFF] text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button id="toolNextBtn" aria-label="Next tool" class="w-6 h-6 rounded-full bg-[#18243A] hover:bg-[#247CFF] text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="toolsCarouselCard"></div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Sticky Mobile Floating Slip Summary Bar (sits cleanly above mobile bottom nav) -->
+  <button id="mobileFloatingSlipBar"
+    class="hidden fixed bottom-[68px] inset-x-3 z-30 lg:hidden bp-sheet-in rounded-xl bg-[#0E1624]/95 backdrop-blur-md border border-[#247CFF]/60 px-3.5 py-2.5 shadow-2xl shadow-black/70 items-center justify-between gap-3 text-left">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span id="mobileFloatCount" class="w-6 h-6 rounded-full bg-[#2DC47D] text-[#06131C] text-[11px] font-black flex items-center justify-center shrink-0 num-tab">0</span>
+      <div class="min-w-0 leading-tight">
+        <div class="text-[11px] font-extrabold text-white truncate">View Parlay Slip</div>
+        <div class="text-[10.5px] font-semibold text-slate-300 num-tab truncate">
+          Odds: <span id="mobileFloatOdds" class="text-white font-bold">—</span> • Payout: <span id="mobileFloatPayout" class="text-[#2DC47D] font-bold">₱0.00</span>
+        </div>
+      </div>
+    </div>
+    <span class="px-2.5 py-1 rounded-lg bg-[#247CFF] text-white text-[11px] font-extrabold shrink-0">Open</span>
+  </button>
+
+  <!-- Native Fixed Mobile Bottom Tab Bar (Matches BettingPros Mobile) -->
+  <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1322]/95 backdrop-blur-md border-t border-white/10" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-4 h-14">
+      <button data-tab="picks" class="bp-mobile-nav-btn text-[#247CFF] flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>Picks</span>
+      </button>
+      <button data-tab="cheatsheet" class="bp-mobile-nav-btn text-slate-400 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+        <span>Props</span>
+      </button>
+      <button data-tab="odds" class="bp-mobile-nav-btn text-slate-400 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+        <span>Odds</span>
+      </button>
+      <button id="mobileBottomSlipBtn" class="relative text-slate-300 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <span id="mobileBottomSlipBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#2DC47D] text-[#06131C] text-[9px] font-black flex items-center justify-center num-tab">0</span>
+        </span>
+        <span>Parlay</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="fixed bottom-32 lg:bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

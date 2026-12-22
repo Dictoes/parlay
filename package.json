@@ -1,0 +1,15 @@
+{
+  "name": "parlaypaldo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "parlayPALDO — Live auto-updating NBA picks, DraftKings odds, prop cheat sheet, and parlay planner powered by ESPN public feeds.",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node dev-server.js",
+    "check": "node --check api/_espn.js && node --check api/nba-data.js && node --check api/player-gamelog.js && node --check api/cron-refresh.js && node --check dev-server.js && node --check public/js/config.js && node --check public/js/api.js && node --check public/js/parlay.js && node --check public/js/ui.js && node --check public/js/app.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
